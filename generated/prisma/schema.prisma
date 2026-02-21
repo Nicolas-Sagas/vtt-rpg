@@ -11,11 +11,96 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Post {
-  id        Int      @id @default(autoincrement())
-  name      String
+// prisma/schema.prisma
+
+model Personagem {
+  id        String   @id @default(cuid()) // ID automático gerado (ex: clq123...)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([name])
+  nome   String
+  origem String @default("TRANSFORMADOR") // Valor padrão
+  classe String @default("ATIRADOR")
+
+  // Atributos (Mudamos de 1 para 0)
+  forca     Int @default(0)
+  agilidade Int @default(0)
+  intelecto Int @default(0)
+
+  // Status
+  pvAtual   Int @default(20)
+  pvMax     Int @default(20)
+  manaAtual Int @default(20)
+  manaMax   Int @default(20)
+  peAtual   Int @default(20) // Stamina (PE)
+  peMax     Int @default(20)
+
+  // Defesas
+  defesa   Int @default(0)
+  protecao Int @default(0)
+  esquiva  Int @default(0)
+
+  // JSON no Prisma é suportado no SQLite!
+  // Aqui guardaremos Perícias, Talentos, Magias e Inventário
+  // Exatamente como você queria: flexibilidade total.
+  dadosExtras String @default("{}")
+
+  // --- BIBLIOTECA DE DADOS (Referência Global) ---
+}
+
+model Efeito {
+  id String @id @default(cuid())
+
+  // Identificação
+  nome      String
+  key       String @unique // A VARIÁVEL PARA O VTT (ex: "alcance_perceptivo")
+  descricao String
+
+  // Matemática
+  regra         String // Texto visual (ex: "1 PM = 2 PV")
+  multiplicador Float  @default(1.0)
+  unidade       String @default("")
+
+  // Restrições
+  maxPM     Int @default(99) // Novo: Define o teto de gasto (ex: 5 para cura)
+  custoFixo Int @default(0) // Novo: Se o efeito tiver custo travado (ex: Alcance Perceptivo custa 2)
+
+  createdAt DateTime @default(now())
+}
+
+model Talento {
+  id        String   @id @default(cuid())
+  nome      String
+  descricao String
+  createdAt DateTime @default(now())
+}
+
+model Item {
+  id        String   @id @default(cuid())
+  nome      String
+  descricao String
+  peso      Float    @default(0) // Peso numérico para cálculos futuros
+  valor     String // Ex: "100 T$"
+  createdAt DateTime @default(now())
+}
+
+model Monstro {
+  id   String @id @default(cuid())
+  nome String
+  nd   String // Nível de Desafio (ex: "VD 20")
+  tipo String // Ex: "Morto-vivo", "Fera"
+
+  // Status Básicos (Cópia simplificada do Personagem)
+  forca     Int @default(1)
+  agilidade Int @default(1)
+  intelecto Int @default(1)
+  pvAtual   Int @default(10)
+  pvMax     Int @default(10)
+  defesa    Int @default(10)
+
+  // Guardamos ataques e habilidades especiais aqui
+  dadosExtras String @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

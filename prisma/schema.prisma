@@ -1,21 +1,211 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-    provider = "prisma-client-js"
-    output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-    provider = "sqlite"
-    url      = env("DATABASE_URL")
+  provider = "postgresql" // Mude de "sqlite" para "postgresql"
+  url      = env("DATABASE_URL")
 }
 
-model Post {
-    id        Int      @id @default(autoincrement())
-    name      String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+model Personagem {
+  id          String   @id @default(cuid())
+  nome        String
+  origem      String
+  classe      String
+  nivel       Int      @default(1)
+  forca       Int      @default(1)
+  agilidade   Int      @default(1)
+  intelecto   Int      @default(1)
+  vigor       Int      @default(1)
+  presenca    Int      @default(1)
+  pvAtual     Int      @default(10)
+  pvMax       Int      @default(10)
+  manaAtual   Int      @default(10)
+  manaMax     Int      @default(10)
+  peAtual     Int      @default(10)
+  peMax       Int      @default(10)
+  defesa      Int      @default(10)
+  esquiva     Int      @default(0)
+  protecao    Int      @default(0)
+  dadosExtras String   @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-    @@index([name])
+  itens     PersonagemItem[]
+  talentos  PersonagemTalento[]
+  condicoes PersonagemCondicao[]
+}
+
+model Monstro {
+  id          String   @id @default(cuid())
+  nome        String
+  nd          String
+  tipo        String
+  forca       Int      @default(1)
+  agilidade   Int      @default(1)
+  intelecto   Int      @default(1)
+  pvAtual     Int      @default(10)
+  pvMax       Int      @default(10)
+  defesa      Int      @default(10)
+  dadosExtras String   @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Condicao {
+  id        String @id @default(uuid())
+  nome      String
+  descricao String
+  tier      String
+  custoPM   Int
+  tipo      String
+
+  createdAt DateTime @default(now())
+}
+
+model Efeito {
+  id            String   @id @default(cuid())
+  nome          String
+  descricao     String
+  key           String?
+  regra         String
+  custoFixo     Int      @default(0)
+  multiplicador Int      @default(0)
+  unidade       String   @default("")
+  maxPM         Int      @default(99)
+  createdAt     DateTime @default(now())
+}
+
+model Talento {
+  id        String   @id @default(cuid())
+  nome      String
+  descricao String
+  createdAt DateTime @default(now())
+}
+
+model Item {
+  id        String   @id @default(cuid())
+  nome      String
+  descricao String
+  peso      String   @default("1")
+  valor     String   @default("T$ 0")
+  createdAt DateTime @default(now())
+}
+
+// --- TABELAS DE INSTÂNCIA (CÓPIAS NAS FICHAS) ---
+
+model PersonagemItem {
+  id         String @id @default(cuid())
+  nome       String
+  descricao  String
+  peso       String // Copiado do original, mas editável
+  valor      String
+  quantidade Int    @default(1)
+
+  personagemId String
+  personagem   Personagem @relation(fields: [personagemId], references: [id], onDelete: Cascade)
+}
+
+model PersonagemTalento {
+  id        String @id @default(cuid())
+  nome      String
+  descricao String
+
+  personagemId String
+  personagem   Personagem @relation(fields: [personagemId], references: [id], onDelete: Cascade)
+}
+
+model PersonagemCondicao {
+  id        String @id @default(cuid())
+  nome      String
+  descricao String
+  tier      String
+
+  personagemId String
+  personagem   Personagem @relation(fields: [personagemId], references: [id], onDelete: Cascade)
+}
+
+//login + cadastro
+
+// Isso define os tipos de usuário (Enumeração)
+enum Role {
+  PLAYER
+  MASTER
+  ADMIN
+}
+
+// O Usuário "Entidade" (Perfil)
+model User {
+  id            String    @id @default(uuid())
+  username      String
+  email         String    @unique
+  emailVerified DateTime? // Se estiver nulo, não validou o email ainda
+  image         String?   // Foto do perfil (vem do Google ou upload)
+  createdAt     DateTime  @default(now())
+
+  // Relacionamentos
+  accounts      Account[] // Um usuário pode ter vários logins
+  sessions      Session[] // Para controle de tokens
+  campaignsAsDM Campaign[]  // Campanhas que ele mestra
+  characters    Character[] // Personagens que ele joga
+}
+
+// As Credenciais de Acesso (Google, Senha, GitHub)
+model Account {
+  id                 String  @id @default(uuid())
+  userId             String
+  type               String  // "oauth" ou "credentials"
+  provider           String  // "google", "email_password"
+  providerAccountId  String  // ID do Google ou o email
+  passwordHash       String? // Só existe se provider for "email_password"
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId]) // Não pode ter dois logins iguais do mesmo provider
+}
+
+// Controle de Sessão (Opcional, mas profissional para invalidar logins suspeitos)
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Campaign {
+  id          String   @id @default(uuid())
+  title       String
+  description String?  @db.Text // Texto longo
+  joinCode    String   @unique // Código para jogadores entrarem (ex: "X9Z-22")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Quem é o Mestre (Dono da campanha)
+  dungeonMasterId String
+  dungeonMaster   User   @relation(fields: [dungeonMasterId], references: [id])
+
+  // Relacionamentos
+  characters Character[]
+}
+
+model Character {
+  id        String   @id @default(uuid())
+  name      String
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // O "Coração" do VTT: A ficha técnica
+  // Aqui dentro vai: { generation: 10, transformation: 5, inventory: [...] }
+  sheetData Json 
+
+  // Dono do Personagem (Jogador)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Campanha Atual (Opcional, pois o personagem pode estar sem mesa)
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id])
 }
