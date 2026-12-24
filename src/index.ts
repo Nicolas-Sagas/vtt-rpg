@@ -26,9 +26,9 @@ app.get('/', (req, res) => {
 
 // Rotas de Auth
 // Quando alguém mandar POST para /register, chama a função register
-app.post('/register', authController.register);
-app.get('/confirm-email', authController.verifyEmail);
-app.post('/login', authController.login);
+app.post('/register', (req, res) => authController.register(req, res));
+app.get('/confirm-email', (req, res) => authController.verifyEmail(req, res));
+app.post('/login', (req, res) => authController.login(req, res));
 
 // Inicia o servidor
 app.listen(PORT, () => {

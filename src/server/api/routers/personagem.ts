@@ -1,6 +1,32 @@
 import { z } from "zod";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 
+const dadosEditaveis = z
+  .object({
+    nome: z.string().min(1),
+    origem: z.string(),
+    classe: z.string(),
+    nivel: z.number().int(),
+    // Atributos
+    forca: z.number().int(),
+    agilidade: z.number().int(),
+    intelecto: z.number().int(),
+    vigor: z.number().int(),
+    presenca: z.number().int(),
+    // Status
+    pvAtual: z.number().int(),
+    pvMax: z.number().int(),
+    manaAtual: z.number().int(),
+    manaMax: z.number().int(),
+    peAtual: z.number().int(),
+    peMax: z.number().int(),
+    defesa: z.number().int(),
+    // Extras
+    dadosExtras: z.string(),
+  })
+  .partial()
+  .strict();
+
 export const personagemRouter = createTRPCRouter({
   // --- 1. CRIAR ---
   create: publicProcedure
@@ -46,47 +72,13 @@ export const personagemRouter = createTRPCRouter({
       });
     }),
 
-  // --- 5. ATUALIZAR (UPDATE) ---
+  // --- 5. ATUALIZAR (só os campos enviados) ---
   update: publicProcedure
-    .input(
-      z.object({
-        id: z.string(),
-        nome: z.string(),
-        origem: z.string(),
-        classe: z.string(),
-        // Atributos
-        forca: z.number(),
-        agilidade: z.number(),
-        intelecto: z.number(),
-        // Status
-        pvAtual: z.number(),
-        pvMax: z.number(),
-        manaAtual: z.number(),
-        manaMax: z.number(),
-        peAtual: z.number(),
-        peMax: z.number(),
-        // Extras
-        dadosExtras: z.string(),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
+    .input(z.object({ id: z.string(), data: dadosEditaveis }))
+    .mutation(({ ctx, input }) => {
       return ctx.db.personagem.update({
         where: { id: input.id },
-        data: {
-          nome: input.nome,
-          origem: input.origem,
-          classe: input.classe,
-          forca: input.forca,
-          agilidade: input.agilidade,
-          intelecto: input.intelecto,
-          pvAtual: input.pvAtual,
-          pvMax: input.pvMax,
-          manaAtual: input.manaAtual,
-          manaMax: input.manaMax,
-          peAtual: input.peAtual,
-          peMax: input.peMax,
-          dadosExtras: input.dadosExtras,
-        },
+        data: input.data,
       });
     }),
 });

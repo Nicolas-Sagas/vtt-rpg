@@ -55,12 +55,15 @@ export default function PersonagemFicha({
   const updateMutation = api.personagem.update.useMutation({
     onSuccess: () => {
       setHasChanges(false);
-      utils.personagem.getAll.invalidate();
+      void utils.personagem.getAll.invalidate();
+      void utils.personagem.getById.invalidate({ id: characterData.id });
     },
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleChange = (field: keyof PersonagemDB, value: any) => {
+  const handleChange = <K extends keyof PersonagemDB>(
+    field: K,
+    value: PersonagemDB[K],
+  ) => {
     setChar((prev) => ({ ...prev, [field]: value }));
     setHasChanges(true);
   };
@@ -119,6 +122,12 @@ export default function PersonagemFicha({
         </Button>
       </div>
 
+      {updateMutation.isError && (
+        <p role="alert" className="max-w-6xl mx-auto mb-6 text-sm text-red-400">
+          Não foi possível salvar a ficha. Suas alterações continuam nesta tela; tente de novo.
+        </p>
+      )}
+
       {/* --- GRID PRINCIPAL --- */}
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
         
@@ -153,7 +162,7 @@ export default function PersonagemFicha({
                       type="number" 
                       className="text-2xl font-bold text-center bg-transparent border-none p-0 h-8 focus-visible:ring-0" 
                       value={char.defesa}
-                      onChange={(e) => handleChange("defesa", parseInt(e.target.value))}
+                      onChange={(e) => handleChange("defesa", parseInt(e.target.value) || 0)}
                    />
                    <div className="text-[10px] text-neutral-500 uppercase font-bold mt-1">Defesa</div>
                 </div>

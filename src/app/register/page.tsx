@@ -29,16 +29,19 @@ export default function RegisterPage() {
         body: JSON.stringify(formData),
       });
 
-      const data = await response.json();
+      const data = (await response.json()) as {
+        message?: string;
+        errors?: { message: string }[];
+      };
 
       if (!response.ok) {
         // Se a API retornou 400 (Zod) ou 401 (E-mail já existe)
-        throw new Error(data.message || data.errors?.[0]?.message || 'Erro ao cadastrar');
+        throw new Error(data.message ?? data.errors?.[0]?.message ?? 'Erro ao cadastrar');
       }
 
       setMessage('Sucesso! Verifique seu terminal (ou e-mail) para ativar a conta.');
-    } catch (error: any) {
-      setMessage(error.message);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Erro ao cadastrar');
     } finally {
       setLoading(false);
     }

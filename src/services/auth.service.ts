@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { sendVerificationEmail } from "../lib/mail";
-const JWT_SECRET = process.env.JWT_SECRET || "segredo_padrao_dev"; // Em prod, isso VEM do .env
+const JWT_SECRET = process.env.JWT_SECRET ?? "segredo_padrao_dev"; // Em prod, isso VEM do .env
 
 const prisma = new PrismaClient();
 
@@ -20,7 +20,7 @@ export class AuthService {
 
     // 3. A TRANSAÇÃO (O Pulo do Gato 🐈‍⬛)
     // O Prisma garante que essas duas operações rodem juntas.
-    const user = await prisma.$transaction(async (tx: any) => {
+    const user = await prisma.$transaction(async (tx) => {
       // A. Cria o perfil do usuário
       const newUser = await tx.user.create({
         data: {
@@ -44,7 +44,7 @@ export class AuthService {
       // Geração do Token de Verificação (simples)
       const verificationToken = jwt.sign(
         { email },
-        process.env.JWT_SECRET || "segredo",
+        process.env.JWT_SECRET ?? "segredo",
         { expiresIn: "1h" },
       );
 
@@ -55,7 +55,7 @@ export class AuthService {
       console.log(`${confirmLink}`);
       console.log(`=================================================\n`);
 
-      sendVerificationEmail(email, verificationToken); // Mantemos isso pra quando for pro ar
+      void sendVerificationEmail(email, verificationToken); // Mantemos isso pra quando for pro ar
 
       return newUser;
     });
@@ -78,7 +78,7 @@ export class AuthService {
     // 2. Procura a conta do tipo "email/senha"
     const account = user.accounts.find((acc) => acc.provider === "email");
 
-    if (!account || !account.passwordHash) {
+    if (!account?.passwordHash) {
       throw new Error(
         "Este usuário deve logar com Google/Social (não tem senha cadastrada).",
       );
@@ -106,7 +106,7 @@ export class AuthService {
   async verifyEmail(token: string) {
     try {
       // 1. Tenta abrir o token (Se for falso ou expirado, o jwt.verify explode um erro na hora)
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'segredo') as { email: string };
+      const decoded = jwt.verify(token, process.env.JWT_SECRET ?? 'segredo') as { email: string };
 
       // 2. Busca o usuário para garantir que ele existe
       const user = await prisma.user.findUnique({ where: { email: decoded.email } });

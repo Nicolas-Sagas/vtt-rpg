@@ -7,7 +7,7 @@ export async function sendVerificationEmail(email: string, token: string) {
   const confirmLink = `http://localhost:3000/confirm-email?token=${token}`;
 
   try {
-    const data = await resend.emails.send({
+    const { data, error } = await resend.emails.send({
       from: 'onboarding@resend.dev', // Remetente de teste obrigatório do plano grátis
       to: email, // ⚠️ No plano grátis, SÓ funciona para o e-mail que você cadastrou no Resend
       subject: 'Ative sua conta no VTT RPG 🐉',
@@ -22,7 +22,8 @@ export async function sendVerificationEmail(email: string, token: string) {
         </div>
       `
     });
-    console.log('✅ Email enviado! ID:', data.id);
+    if (error) throw new Error(error.message);
+    console.log('✅ Email enviado! ID:', data?.id);
   } catch (error) {
     console.error('❌ Falha no envio:', error);
   }

@@ -20,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR" className="dark">
       <body className={`font-sans ${inter.variable}`}>
         {/* O Provider abraça tudo aqui 👇 */}
         <TRPCReactProvider>{children}</TRPCReactProvider>
