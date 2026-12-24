@@ -1,29 +1,34 @@
-# Create T3 App
+# VTT RPG
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+Fichas e, no futuro, mesa virtual 3D para um sistema de RPG próprio. Feito com Next.js, tRPC, Prisma e PostgreSQL.
 
-## What's next? How do I make an app with this?
+## Rodar localmente
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+Precisa de Node 20 ou mais novo e de um PostgreSQL.
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+```bash
+npm ci
+cp .env.example .env    # ajuste DATABASE_URL e os demais valores
+npm run db:migrate      # cria as tabelas
+npx prisma db seed      # carrega efeitos e condições
+npm run dev             # http://localhost:3000
+```
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+O cadastro usa uma API separada, que lê as mesmas variáveis: `npx tsx src/index.ts` (porta 3333).
 
-## Learn More
+### Já tem um banco criado com `db push`?
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+As migrações antigas eram de SQLite e foram trocadas por uma base em PostgreSQL. Para manter os dados, marque essa base como já aplicada, uma única vez:
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+```bash
+npx prisma db push
+npx prisma migrate resolve --applied 20261224000000_base_postgresql
+```
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+## Verificações
 
-## How do I deploy this?
-
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+```bash
+npm run typecheck
+npm test                # usa o banco de DATABASE_URL e apaga só o que cria
+npm run build
+```

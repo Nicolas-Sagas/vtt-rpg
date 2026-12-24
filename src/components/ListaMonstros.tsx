@@ -22,8 +22,8 @@ export default function ListaMonstros() {
     
     createMonstro.mutate({ 
       nome, 
-      nd: nd || "VD 1", 
-      tipo: tipo || "Criatura" 
+      nd: nd ?? "VD 1", 
+      tipo: tipo ?? "Criatura" 
     });
   };
 

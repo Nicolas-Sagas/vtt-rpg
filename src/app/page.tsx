@@ -32,7 +32,7 @@ export default function Home() {
         characterData={fullCharacter as PersonagemDB} 
         onBack={() => {
           setSelectedCharId(null);
-          utils.personagem.getAll.invalidate();
+          void utils.personagem.getAll.invalidate();
         }} 
       />
     );

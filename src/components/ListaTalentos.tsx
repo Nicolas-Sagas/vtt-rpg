@@ -19,7 +19,7 @@ export default function ListaTalentos() {
     if (!nome) return;
     const descricao = prompt("Descrição do efeito:");
     
-    createTalento.mutate({ nome, descricao: descricao || "Sem descrição." });
+    createTalento.mutate({ nome, descricao: descricao ?? "Sem descrição." });
   };
 
   if (isLoading) return <div className="text-gray-500 animate-pulse">Lendo pergaminhos...</div>;

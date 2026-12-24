@@ -3,7 +3,7 @@ import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 
 export const itemRouter = createTRPCRouter({
   create: publicProcedure
-    .input(z.object({ nome: z.string(), descricao: z.string(), peso: z.number(), valor: z.string() }))
+    .input(z.object({ nome: z.string(), descricao: z.string(), peso: z.string(), valor: z.string() }))
     .mutation(async ({ ctx, input }) => {
       return ctx.db.item.create({ data: input });
     }),

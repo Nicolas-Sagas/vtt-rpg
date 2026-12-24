@@ -23,8 +23,8 @@ export default function ListaItens() {
     createItem.mutate({ 
         nome, 
         descricao: "Item novo", 
-        valor: valor || "T$ 0",
-        peso: peso ? parseFloat(peso) : 0
+        valor: valor ?? "T$ 0",
+        peso: peso?.trim() ? peso.trim() : "0"
     });
   };
 

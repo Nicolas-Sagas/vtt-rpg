@@ -2,16 +2,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-interface AtributosProps {
-  dados: any;
-  onChange: (campo: string, valor: number) => void;
-}
-
 const atributosList = [
   { key: "forca", label: "FORÇA" },
   { key: "agilidade", label: "AGILIDADE" },
   { key: "intelecto", label: "INTELECTO" },
-];
+] as const;
+
+type Atributo = (typeof atributosList)[number]["key"];
+
+interface AtributosProps {
+  dados: Record<Atributo, number>;
+  onChange: (campo: Atributo, valor: number) => void;
+}
 
 export function AtributosCard({ dados, onChange }: AtributosProps) {
   return (
@@ -28,7 +30,7 @@ export function AtributosCard({ dados, onChange }: AtributosProps) {
             />
             {/* Exemplo de Perícias simplificado */}
             <div className="text-[10px] text-neutral-600 mt-2 font-mono">
-              PERÍCIAS +{(dados[attr.key] || 0) * 2}
+              PERÍCIAS +{dados[attr.key] * 2}
             </div>
           </CardContent>
         </Card>
